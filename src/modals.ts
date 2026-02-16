@@ -77,7 +77,21 @@ class SearchModal extends FuzzySuggestModal<Entry> {
       return [];
     }
 
-    return Object.values(this.plugin.library.entries);
+    const allEntries = Object.values(this.plugin.library.entries);
+    
+    // Get current search input
+    const inputValue = this.inputEl.value.toLowerCase().trim();
+    
+    // If there's search input, pre-filter entries to only those containing the search term
+    // as a substring. This prevents fuzzy search from matching scattered characters.
+    if (inputValue.length > 0) {
+      return allEntries.filter((entry) => {
+        const searchText = `${entry.title || ''} ${entry.authorString || ''} ${entry.year || ''}`.toLowerCase();
+        return searchText.includes(inputValue);
+      });
+    }
+
+    return allEntries;
   }
 
   getItemText(item: Entry): string {
@@ -113,6 +127,8 @@ class SearchModal extends FuzzySuggestModal<Entry> {
     const titleEl = container.createEl('span', {
       cls: 'zoteroTitle',
     });
+    titleEl.appendText(entryTitle);
+    
     container.createEl('span', { cls: 'zoteroCitekey', text: entry.id });
 
     const authorsCls = entry.authorString
@@ -121,12 +137,25 @@ class SearchModal extends FuzzySuggestModal<Entry> {
     const authorsEl = container.createEl('span', {
       cls: authorsCls,
     });
+    if (entry.authorString) {
+      authorsEl.appendText(entry.authorString);
+    }
+
+    // Add year rendering
+    if (entry.year) {
+      container.createEl('span', {
+        cls: 'zoteroYear',
+        text: `(${entry.year})`,
+      });
+    }
 
     // Prepare to highlight string matches for each part of the search item.
     // Compute offsets of each rendered element's content within the string
     // returned by `getItemText`.
     const allMatches = match.match.matches;
     const authorStringOffset = 1 + entryTitle.length;
+    const yearOffset =
+      authorStringOffset + (entry.authorString || '').length + 1;
 
     // Filter a match list to contain only the relevant matches for a given
     // substring, and with match indices shifted relative to the start of that

@@ -249,7 +249,7 @@ export default class CitationPlugin extends Plugin {
 
           return this.library;
         })
-        .catch((e) => {
+        .catch((e): Library => {
           if (e instanceof WorkerManagerBlocked) {
             // Silently catch WorkerManager error, which will be thrown if the
             // library is already being loaded

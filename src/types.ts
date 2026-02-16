@@ -88,10 +88,8 @@ export function loadEntries(
   } else if (databaseType == 'biblatex') {
     const options: BibTeXParser.ParserOptions = {
       errorHandler: (err) => {
-        console.warn(
-          'Citation plugin: non-fatal error loading BibLaTeX entry:',
-          err,
-        );
+        // Silently ignore non-fatal parsing errors to avoid losing entries
+        // These typically occur with unknown LaTeX commands in abstracts
       },
     };
 
